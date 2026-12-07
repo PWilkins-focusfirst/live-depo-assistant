@@ -135,7 +135,7 @@ Post-deposition: full report (Opus, optional)
 ```
 
 ## 8. Open decisions
-1. STT vendor (test 2-3 in week 1 on real deposition audio).
+1. STT vendor: **Deepgram first (decided Dec 7)**, using its $200 free credit for the prototype. Keep the adapter interface clean so AssemblyAI and a local open-source model can be compared later.
 2. Electron or Tauri.
 3. ~~In-person or remote first.~~ **Decided (Dec 7): remote depositions first.** Capture the platform's audio (system loopback), with the local mic and remote audio on separate channels where possible. In-person support follows after the pilot.
 4. Which jurisdictions' objection sets ship first.
