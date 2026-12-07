@@ -1,0 +1,23 @@
+{
+  "_note": "Synthetic deposition for replay tests. All names and facts are invented. Remote deposition; vendor speaker labels 0-2.",
+  "participants": [
+    { "id": "ex", "name": "Attorney Reyes (plaintiff)", "role": "attorney", "side": "ours" },
+    { "id": "dc", "name": "Attorney Holt (defense)", "role": "attorney", "side": "theirs" },
+    { "id": "w", "name": "Witness Dale Marsh", "role": "witness", "side": "neutral" }
+  ],
+  "speakerMap": { "0": "ex", "1": "w", "2": "dc" },
+  "script": [
+    { "speaker": 0, "start": 0.0, "text": "Mr. Marsh, you were driving the truck on March 3rd, correct?" },
+    { "speaker": 1, "start": 4.0, "text": "Yes." },
+    { "speaker": 0, "start": 5.5, "text": "And you had your phone in your hand when you entered the intersection?" },
+    { "speaker": 2, "start": 10.0, "text": "Objection, form." },
+    { "speaker": 1, "start": 11.5, "text": "No. My phone was in the cup holder." },
+    { "speaker": 1, "start": 14.5, "text": "I never touched it." },
+    { "speaker": 0, "start": 17.0, "text": "Did you send a text message at 2:14 that afternoon?" },
+    { "speaker": 1, "start": 21.0, "text": "I don't recall." },
+    { "speaker": 0, "start": 23.0, "text": "I'll pass the witness." },
+    { "speaker": 2, "start": 26.0, "text": "Mr. Marsh, you would agree the light was green for you, wouldn't you?" },
+    { "speaker": 1, "start": 31.0, "text": "Yes, it was green." }
+  ],
+  "roleFlips": [{ "at": 25.0, "examiningSide": "theirs" }]
+}
