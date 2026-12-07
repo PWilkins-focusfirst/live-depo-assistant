@@ -54,7 +54,7 @@ Post-deposition: full report (Opus, optional)
 
 ### 4.1 Audio capture
 - In-person: a USB or conference mic on the laptop. A directional mic or array is recommended.
-- Remote: capture the platform's audio output (system audio loopback). The far side can also be taken as a separate channel when the platform allows.
+- **Remote (built first):** capture the platform's audio output (system audio loopback). The far side can also be taken as a separate channel when the platform allows.
 - Two-channel capture where possible: the local mic on one, remote audio on the other. This makes speaker attribution much easier.
 
 ### 4.2 Streaming STT
@@ -137,6 +137,6 @@ Post-deposition: full report (Opus, optional)
 ## 8. Open decisions
 1. STT vendor (test 2-3 in week 1 on real deposition audio).
 2. Electron or Tauri.
-3. In-person or remote first. Remote is easier because its audio is cleaner and speakers are separated.
+3. ~~In-person or remote first.~~ **Decided (Dec 7): remote depositions first.** Capture the platform's audio (system loopback), with the local mic and remote audio on separate channels where possible. In-person support follows after the pilot.
 4. Which jurisdictions' objection sets ship first.
 5. Which past deposition, with its audio and materials, to use as the replay test case.
