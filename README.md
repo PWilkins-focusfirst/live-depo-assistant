@@ -11,7 +11,9 @@ Private and confidential. Not for distribution.
 
 ## Development
 
-Requires Node 20+.
+Requires Node 20+ and ffmpeg on the PATH.
+
+Capturing a remote deposition's audio needs a loopback device: on macOS a free virtual device such as BlackHole set as the meeting app's output; on Windows "Stereo Mix" or a virtual cable; on Linux the output's monitor source.
 
 ```
 npm install
@@ -23,6 +25,9 @@ npm test
 - `src/stt/types.ts`: the vendor-neutral speech-to-text interface (SPEC §4.2)
 - `src/stt/deepgram.ts`: Deepgram live-streaming adapter (diarization, keyterms, endpointing)
 - `src/stt/scripted.ts`: a stand-in adapter that replays a scripted transcript, for tests (no key, no network)
+- `src/audio/ffmpeg.ts`: live capture of the examiner's mic and the deposition platform's audio as two channels (macOS, Windows, Linux)
+- `src/audio/wav.ts`: replays a WAV file as if it were live, for tuning on past depositions
+- `src/session/live.ts`: wires audio -> transcription -> turn assembler for one session
 - `src/session/roster.ts`: participants, speaker mapping and the role switch
 - `src/pipeline/turns.ts`: the turn assembler (utterances, objection colloquy, end-of-question, Q/A pairs)
 - `test/fixtures/synthetic-depo.json`: an invented remote deposition used by the replay test
