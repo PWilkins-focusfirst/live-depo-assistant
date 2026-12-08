@@ -45,7 +45,8 @@ export function buildDeepgramUrl(opts: SttOptions, cfg: Omit<DeepgramConfig, "ap
     endpointing: String(cfg.endpointingMs ?? 300),
   });
   if (opts.language) p.set("language", opts.language);
-  if (cfg.multichannel) p.set("multichannel", "true");
+  // Two-channel capture (mic + platform audio) is transcribed per channel.
+  if (cfg.multichannel ?? opts.channels > 1) p.set("multichannel", "true");
   for (const term of opts.vocabulary) {
     const t = term.trim();
     if (t) p.append("keyterm", t);
