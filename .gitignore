@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.env*
+# Never commit audio or case data
+*.wav
+*.mp3
+*.m4a
+case-data/
