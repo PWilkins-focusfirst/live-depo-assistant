@@ -4,11 +4,14 @@
   "private": true,
   "description": "Real-time deposition assistant: live transcript, running outline, exhibit guide, inconsistency alerts and objection prompts",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc -p .",
     "typecheck": "tsc -p . --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "depo": "tsc -p . && node dist/src/cli/main.js"
   },
   "dependencies": {
     "ws": "8.18.3"

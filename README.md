@@ -9,6 +9,10 @@ Status: Phase 1 (prototype) not yet started.
 
 Private and confidential. Not for distribution.
 
+## Try it on a Mac
+
+Step-by-step, no developer experience needed: [docs/MAC-SETUP.md](docs/MAC-SETUP.md)
+
 ## Development
 
 Requires Node 20+ and ffmpeg on the PATH.
@@ -27,6 +31,8 @@ npm test
 - `src/stt/scripted.ts`: a stand-in adapter that replays a scripted transcript, for tests (no key, no network)
 - `src/audio/ffmpeg.ts`: live capture of the examiner's mic and the deposition platform's audio as two channels (macOS, Windows, Linux)
 - `src/audio/wav.ts`: replays a WAV file as if it were live, for tuning on past depositions
+- `src/secrets/keychain.ts`: API keys stored in the macOS Keychain (entered at a hidden prompt, never on the command line)
+- `src/cli/`: the `npm run depo` command (setup-keys, devices, live, replay)
 - `src/session/live.ts`: wires audio -> transcription -> turn assembler for one session
 - `src/session/roster.ts`: participants, speaker mapping and the role switch
 - `src/pipeline/turns.ts`: the turn assembler (utterances, objection colloquy, end-of-question, Q/A pairs)
