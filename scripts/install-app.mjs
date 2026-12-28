@@ -11,6 +11,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createInterface } from "node:readline/promises";
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { packager } from "@electron/packager";
 
@@ -19,14 +21,24 @@ const BUNDLE_ID = "ai.focusfirst.live-depo-assistant";
 const buildOnly = process.argv.includes("--build-only");
 const root = fileURLToPath(new URL("..", import.meta.url));
 const target = join("/Applications", `${NAME}.app`);
+const appProcess = `${target}/Contents/MacOS/`;
+const isOpen = () => spawnSync("pgrep", ["-f", appProcess]).status === 0;
 const run = (cmd, ...args) => execFileSync(cmd, args, { stdio: ["ignore", "ignore", "inherit"] });
 
 if (!buildOnly) {
   if (process.platform !== "darwin") throw new Error("The app installs on a Mac only.");
-  if (spawnSync("pgrep", ["-f", `${target}/Contents/MacOS/`]).status === 0) {
-    console.error(`${NAME} is open. Close it, then run this again.`);
-    process.exit(1);
+  // An open copy would keep running the old version, and a stuck one can't be closed by hand.
+  if (isOpen()) {
+    console.log(`${NAME} is open. Updating closes it and clears the transcript on its screen.`);
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    await rl.question("Press Return to close it and update, or Control-C to cancel. ");
+    rl.close();
+    spawnSync("pkill", ["-9", "-f", appProcess]);
+    for (let i = 0; i < 20 && isOpen(); i++) await sleep(250);
+    if (isOpen()) throw new Error(`${NAME} would not close. Restart the Mac, then run this again.`);
   }
+  // A recorder left behind by a stuck copy would still be using the microphone.
+  spawnSync("pkill", ["-9", "-f", "ffmpeg .*avfoundation.* -f s16le pipe:1"]);
 }
 
 console.log("Building the app. The first time takes a few minutes…");

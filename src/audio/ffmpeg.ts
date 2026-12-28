@@ -32,7 +32,7 @@ export interface FfmpegCaptureOptions {
   sampleRate?: number;
   platform?: Platform;
   ffmpegPath?: string;
-  /** How long stop() lets ffmpeg finish by itself before ending it (ms). */
+  /** The longest stop() waits for ffmpeg to be gone (ms). */
   stopTimeoutMs?: number;
   /** For tests: replace process spawning. */
   spawnFn?: (cmd: string, args: string[]) => ChildProcessWithoutNullStreams;
@@ -140,14 +140,12 @@ export class FfmpegCaptureSource implements AudioSource {
     this.stopping = true;
     const p = this.proc;
     if (!p || p.exitCode !== null || p.signalCode !== null) return;
-    // ffmpeg 9.1 can hang on macOS when asked to quit
-    // (https://code.ffmpeg.org/FFmpeg/FFmpeg/issues/26556). Never wait on it without a limit:
-    // a stuck recorder would freeze Stop, and keep hold of the microphone.
+    // ffmpeg 9.1 can hang on macOS when asked to quit, and keep recording
+    // (https://code.ffmpeg.org/FFmpeg/FFmpeg/issues/26556). We take raw audio, so it has
+    // nothing to finish writing: end it outright, and never wait on it without a limit.
     const exited = new Promise<void>((resolve) => p.once("exit", () => resolve()));
-    const kill = setTimeout(() => p.kill("SIGKILL"), this.opts.stopTimeoutMs ?? 1000);
-    const giveUp = new Promise<void>((resolve) => setTimeout(resolve, (this.opts.stopTimeoutMs ?? 1000) + 1000).unref());
-    p.kill("SIGTERM");
+    const giveUp = new Promise<void>((resolve) => setTimeout(resolve, this.opts.stopTimeoutMs ?? 1000).unref());
+    p.kill("SIGKILL");
     await Promise.race([exited, giveUp]);
-    clearTimeout(kill);
   }
 }
