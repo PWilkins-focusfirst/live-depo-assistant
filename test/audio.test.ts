@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildFfmpegArgs, FfmpegCaptureSource, listDevicesArgs } from "../src/audio/ffmpeg.js";
@@ -112,6 +112,31 @@ describe.skipIf(!hasFfmpeg())("ffmpeg capture, real process", () => {
     expect(bytes).toBeGreaterThan(62000);
     expect(bytes).toBeLessThan(66000);
     expect(oddChunk).toBe(false);
+  });
+});
+
+describe("stopping the recorder", () => {
+  it("ends a recorder that ignores the request to quit, so Stop can't freeze", async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "depo-stuck-")), "ffmpeg");
+    writeFileSync(path, "#!/bin/bash\ntrap '' TERM\nwhile :; do head -c 6400 /dev/zero; sleep 0.05; done\n", { mode: 0o755 });
+    const src = new FfmpegCaptureSource({
+      inputs: [{ role: "mic", device: "x" }],
+      platform: "darwin",
+      ffmpegPath: path,
+      stopTimeoutMs: 100,
+    });
+    let chunks = 0;
+    let ended!: (e?: Error) => void;
+    const end = new Promise<Error | undefined>((r) => (ended = r));
+    await src.start(() => chunks++, ended);
+    await expect.poll(() => chunks).toBeGreaterThan(0);
+    const t = Date.now();
+    await src.stop();
+    expect(Date.now() - t).toBeLessThan(1000);
+    expect(await end).toBeUndefined(); // and it isn't reported as a failure
+    const after = chunks;
+    await new Promise((r) => setTimeout(r, 150));
+    expect(chunks).toBe(after);
   });
 });
 

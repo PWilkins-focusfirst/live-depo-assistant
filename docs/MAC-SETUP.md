@@ -103,6 +103,7 @@ Press **Control-C** to stop.
 | `No Deepgram key is saved on this Mac` | Run step 4 again, then reopen the app. |
 | Nothing appears from the deposition app | Check the app's speaker is set to **Depo Output**, and that BlackHole is ticked in Audio MIDI Setup. |
 | Nothing appears from your mic | Check that the right mic is chosen. Then go to System Settings > Privacy & Security > Microphone and turn on Live Deposition Assistant. |
+| The app is stuck and won't respond | Press Command-Option-Escape, choose Live Deposition Assistant and click **Force Quit**, then open it again. |
 | The audio recorder (ffmpeg) isn't installed | Run `brew install ffmpeg`. |
 | The same words appear on both sides | Your mic is picking up your speakers. Wear headphones. |
 | You can't hear the call | In Audio MIDI Setup, make sure your headphones or speakers are ticked in Depo Output. |

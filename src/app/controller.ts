@@ -103,7 +103,11 @@ export class SessionController {
       this.setState("listening");
       this.ticker = setInterval(() => this.report(roles, meter, lastChunkAt), this.o.tickMs ?? 100);
       // The source ending by itself (recorder failure, lost connection, end of a replay) ends the session.
-      void session.finished.then(() => this.stop());
+      // Only this session: a late ending must not stop the one started after it.
+      const current = session;
+      void session.finished.then(() => {
+        if (this.session === current) return this.stop();
+      });
     } catch (e) {
       this.o.emit({ type: "error", message: (e as Error).message });
       await session?.stop().catch(() => {});

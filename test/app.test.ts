@@ -124,6 +124,20 @@ describe("transcript screen, replayed audio", () => {
   });
 });
 
+describe("stop and start", () => {
+  it("a late ending from the first recording does not stop the second", async () => {
+    const sources: HandFed[] = [];
+    const r = rig([], { createAudio: async () => (sources.push(new HandFed()), sources.at(-1)!) });
+    await r.c.start(BOTH);
+    await r.c.stop();
+    await r.c.start(BOTH);
+    sources[0]!.end!();
+    await new Promise((x) => setTimeout(x, 20));
+    expect(r.c.state).toBe("listening");
+    await r.c.stop();
+  });
+});
+
 describe("silent failures are reported", () => {
   it("warns when the deposition app has never made a sound (BlackHole misrouted)", async () => {
     const r = rig([]);
