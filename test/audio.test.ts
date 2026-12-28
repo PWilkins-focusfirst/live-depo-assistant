@@ -123,7 +123,6 @@ describe("stopping the recorder", () => {
       inputs: [{ role: "mic", device: "x" }],
       platform: "darwin",
       ffmpegPath: path,
-      stopTimeoutMs: 100,
     });
     let chunks = 0;
     let ended!: (e?: Error) => void;
@@ -132,7 +131,7 @@ describe("stopping the recorder", () => {
     await expect.poll(() => chunks).toBeGreaterThan(0);
     const t = Date.now();
     await src.stop();
-    expect(Date.now() - t).toBeLessThan(1000);
+    expect(Date.now() - t).toBeLessThan(500);
     expect(await end).toBeUndefined(); // and it isn't reported as a failure
     const after = chunks;
     await new Promise((r) => setTimeout(r, 150));

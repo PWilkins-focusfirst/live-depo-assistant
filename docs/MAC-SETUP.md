@@ -77,7 +77,7 @@ Press **Stop** when you're finished. **The transcript isn't saved.** To keep it,
 
 ## Getting a new version
 
-Close the app, then paste this into Terminal:
+Paste this into Terminal. If the app is open, it asks before closing it:
 
 ```
 cd ~/live-depo-assistant && git pull && npm install && npm run install-app
