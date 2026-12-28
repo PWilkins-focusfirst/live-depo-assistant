@@ -30,6 +30,8 @@ export class LiveSession {
     if (this.running) throw new Error("Session already running");
     this.running = true;
     const { audio, stt, onError } = this.o;
+    let resolveEnd!: () => void;
+    this.ended = new Promise((r) => (resolveEnd = r));
     await stt.connect(
       {
         sampleRate: audio.format.sampleRate,
@@ -38,13 +40,18 @@ export class LiveSession {
         diarize: true,
       },
       {
+        onPartial: (s) => this.assembler.onPartial(s),
         onFinal: (s) => this.assembler.onFinal(s),
-        onUtteranceEnd: (t) => this.assembler.onUtteranceEnd(t),
+        onUtteranceEnd: (t, ch) => this.assembler.onUtteranceEnd(t, ch),
         onError: (e) => onError?.(e),
+        onClose: () => {
+          // We didn't hang up, so the transcript has stopped. Never let that pass silently.
+          if (!this.running) return;
+          onError?.(new Error("The connection to the transcription service was lost."));
+          resolveEnd();
+        },
       },
     );
-    let resolveEnd!: () => void;
-    this.ended = new Promise((r) => (resolveEnd = r));
     await audio.start(
       (chunk) => stt.sendAudio(chunk),
       (err) => {
@@ -54,7 +61,7 @@ export class LiveSession {
     );
   }
 
-  /** Resolves when the audio source has ended (file replay) or after stop(). */
+  /** Resolves when the audio source has ended (file replay), the connection is lost, or after stop(). */
   get finished(): Promise<void> {
     return this.ended ?? Promise.resolve();
   }

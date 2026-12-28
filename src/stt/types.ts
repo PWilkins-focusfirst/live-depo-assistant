@@ -39,8 +39,11 @@ export interface SttOptions {
 export interface SttHandlers {
   onPartial?: (seg: SttSegment) => void;
   onFinal: (seg: SttSegment) => void;
-  /** Vendor-detected end of an utterance after silence. `at` is seconds from stream start. */
-  onUtteranceEnd?: (at: number) => void;
+  /**
+   * Vendor-detected end of an utterance after silence. `at` is seconds from stream start.
+   * `channel` says which audio channel went quiet; undefined means all of them.
+   */
+  onUtteranceEnd?: (at: number, channel?: number) => void;
   onError?: (err: Error) => void;
   onClose?: () => void;
 }

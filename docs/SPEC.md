@@ -86,7 +86,7 @@ Post-deposition: full report (Opus, optional)
 - Alert precision first: each checker has a confidence threshold that can be tuned per user. The default is conservative.
 
 ### 4.5 UI
-- A desktop app window (Electron or Tauri, decided in week 1), usable on one laptop screen beside the remote-deposition window.
+- A desktop app window (Electron), usable on one laptop screen beside the remote-deposition window.
 - Layout: role switch at the top. The running outline is the main column, the exhibit guide and alerts sit in a side column, and the transcript is collapsible at the bottom.
 - Objection prompts appear as a large, short banner that disappears after the answer begins.
 - Alerts stay quiet: no sounds by default, and color plus position carry urgency.
@@ -136,7 +136,7 @@ Post-deposition: full report (Opus, optional)
 
 ## 8. Open decisions
 1. STT vendor: **Deepgram first (decided Dec 7)**, using its $200 free credit for the prototype. Keep the adapter interface clean so AssemblyAI and a local open-source model can be compared later.
-2. Electron or Tauri.
+2. ~~Electron or Tauri.~~ **Electron (Dec 28).** It runs the existing TypeScript pipeline as is; Tauri would need it rewritten or run as a separate process.
 3. ~~In-person or remote first.~~ **Decided (Dec 7): remote depositions first.** Capture the platform's audio (system loopback), with the local mic and remote audio on separate channels where possible. In-person support follows after the pilot.
 4. Which jurisdictions' objection sets ship first.
 5. Which past deposition, with its audio and materials, to use as the replay test case.

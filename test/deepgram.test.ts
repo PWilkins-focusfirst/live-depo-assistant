@@ -71,7 +71,7 @@ describe("handleDeepgramMessage", () => {
     handleDeepgramMessage("not json", h);
     expect(onPartial).toHaveBeenCalledOnce();
     expect(onFinal).not.toHaveBeenCalled();
-    expect(onUtteranceEnd).toHaveBeenCalledWith(3.1);
+    expect(onUtteranceEnd).toHaveBeenCalledWith(3.1, undefined);
     expect(onError).toHaveBeenCalledOnce();
   });
 });
@@ -95,7 +95,38 @@ describe("DeepgramAdapter", () => {
   });
 });
 
-function fakeSocket() {
+describe("DeepgramAdapter, last words", () => {
+  it("delivers words that arrive after CloseStream before close() resolves", async () => {
+    const sock = fakeSocket({ autoClose: false });
+    const texts: string[] = [];
+    const a = new DeepgramAdapter({ apiKey: "k", socketFactory: () => sock });
+    const p = a.connect(opts, { onFinal: (s) => texts.push(s.text) });
+    sock.fire("open");
+    await p;
+    const closing = a.close();
+    sock.fire("message", JSON.stringify({ type: "Results", is_final: true, channel: { alternatives: [{ transcript: "never touched it.", words: [] }] } }));
+    sock.fire("close");
+    await closing;
+    expect(texts).toEqual(["never touched it."]);
+  });
+
+  it("does not wait forever if the service never hangs up", async () => {
+    const sock = fakeSocket({ autoClose: false });
+    const a = new DeepgramAdapter({ apiKey: "k", socketFactory: () => sock, closeTimeoutMs: 10 });
+    const p = a.connect(opts, { onFinal: () => {} });
+    sock.fire("open");
+    await p;
+    await a.close();
+  });
+
+  it("reports which channel went quiet", () => {
+    const onUtteranceEnd = vi.fn();
+    handleDeepgramMessage(JSON.stringify({ type: "UtteranceEnd", channel: [1, 2], last_word_end: 3.1 }), { onFinal: () => {}, onUtteranceEnd });
+    expect(onUtteranceEnd).toHaveBeenCalledWith(3.1, 1);
+  });
+});
+
+function fakeSocket({ autoClose = true } = {}) {
   const cbs: Record<string, ((x?: unknown) => void)[]> = {};
   const s = {
     sent: [] as unknown[],
@@ -104,6 +135,7 @@ function fakeSocket() {
     },
     send(d: unknown) {
       s.sent.push(d);
+      if (autoClose && typeof d === "string" && d.includes("CloseStream")) queueMicrotask(() => s.fire("close"));
     },
     close() {},
     fire(ev: string, x?: unknown) {

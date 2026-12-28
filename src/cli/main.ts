@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { spawnSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { FfmpegCaptureSource, listDevicesArgs, type CaptureInput } from "../audio/ffmpeg.js";
+import { findFfmpeg, listMacAudioDevices } from "../audio/devices.js";
+import { FfmpegCaptureSource, type CaptureInput } from "../audio/ffmpeg.js";
 import { WavFileSource } from "../audio/wav.js";
 import type { AudioSource } from "../audio/types.js";
 import { Keychain } from "../secrets/keychain.js";
@@ -44,8 +44,6 @@ async function runSession(audio: AudioSource, channelNames: string[], vocab: str
   console.log("Listening. Press Control-C to stop.\n");
   await session.start();
   await session.finished;
-  // Give Deepgram a moment to return the last words of a replay.
-  await new Promise((r) => setTimeout(r, 3000));
   await session.stop();
 }
 
@@ -71,15 +69,8 @@ async function main(): Promise<void> {
       return;
     }
     case "devices": {
-      // ffmpeg prints the device list to stderr and exits non-zero; that is normal.
-      const r = spawnSync("ffmpeg", listDevicesArgs("darwin"), { encoding: "utf8" });
-      const lines = (r.stderr ?? "").split("\n").filter((l) => /AVFoundation|\[\d+\]/.test(l));
-      const audioStart = lines.findIndex((l) => /audio devices/i.test(l));
       console.log("Audio devices (use the number or the name in quotes):\n");
-      for (const l of audioStart >= 0 ? lines.slice(audioStart + 1) : lines) {
-        const m = l.match(/\[(\d+)\] (.+)$/);
-        if (m) console.log(`  ${m[1]}  "${m[2]}"`);
-      }
+      for (const d of listMacAudioDevices()) console.log(`  ${d.index}  "${d.name}"`);
       return;
     }
     case "live": {
@@ -93,7 +84,7 @@ async function main(): Promise<void> {
         inputs.push({ role: "remote", device: c.remote });
         names.push("Deposition app");
       }
-      await runSession(new FfmpegCaptureSource({ inputs, platform: "darwin" }), names, c.vocab);
+      await runSession(new FfmpegCaptureSource({ inputs, platform: "darwin", ffmpegPath: findFfmpeg() }), names, c.vocab);
       return;
     }
     case "replay": {
