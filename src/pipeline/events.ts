@@ -16,6 +16,16 @@ export interface Utterance {
   examiningSide: "ours" | "theirs";
 }
 
+/** What someone is saying right now, before the utterance is complete. Display only. */
+export interface InProgress {
+  channel: number;
+  participant?: Participant;
+  vendorSpeaker?: number;
+  /** Everything heard so far in this utterance. Empty when nobody is speaking on this channel. */
+  text: string;
+  start: number;
+}
+
 export interface QaPair {
   question: Utterance;
   answer: Utterance;
@@ -24,6 +34,8 @@ export interface QaPair {
 /** Events the pipeline emits to the AI checkers and the UI (SPEC §4). */
 export interface PipelineEvents {
   utterance: Utterance;
+  /** Words as they are spoken, one stream per channel. Checkers should use `utterance` instead. */
+  inProgress: InProgress;
   /** Fired the moment the examining attorney finishes a question: the trigger for objection prompts. */
   endOfQuestion: Utterance;
   qaPair: QaPair;

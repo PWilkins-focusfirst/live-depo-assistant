@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'" />
+    <title>Live Deposition Assistant</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-state="idle">
+    <header>
+      <div class="bar">
+        <p class="status"><span class="dot" aria-hidden="true"></span><span id="status" role="status">Ready</span></p>
+        <time id="clock" hidden>00:00:00</time>
+        <button id="toggle" type="button" disabled>Start listening</button>
+      </div>
+      <div class="sides">
+        <div class="side" data-role="mic">
+          <label for="mic">Your mic</label>
+          <select id="mic"></select>
+          <div class="meter" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="side" data-role="remote">
+          <label for="remote">Deposition app</label>
+          <select id="remote"></select>
+          <div class="meter" aria-hidden="true"><i></i></div>
+        </div>
+      </div>
+      <div class="names">
+        <label for="vocab">Names and terms to spell correctly</label>
+        <input id="vocab" type="text" autocomplete="off" spellcheck="false" placeholder="Marsh, Peterbilt, Dr. Okafor" />
+      </div>
+    </header>
+    <div id="alerts" role="alert"></div>
+    <main id="scroll" tabindex="0" aria-label="Transcript">
+      <p id="empty">Wear headphones, so your mic doesn't pick up the other side. Then press Start listening.</p>
+      <div id="transcript"></div>
+    </main>
+    <button id="latest" type="button" hidden>Jump to latest</button>
+    <script type="module" src="renderer.js"></script>
+  </body>
+</html>

@@ -4,6 +4,10 @@ import type { SttAdapter, SttHandlers, SttOptions, SttSegment } from "./types.js
  * Stand-in STT adapter for replay tests and offline development.
  * It ignores audio and emits a scripted, speaker-labelled transcript, exactly as a
  * live vendor would deliver finals plus end-of-utterance signals. No key, no network.
+ *
+ * With `followAudio`, the script is timed by the audio it is sent: interims word by word,
+ * then the final, then the end-of-utterance signal after a second of silence. Closing
+ * early returns the words already spoken, as a real vendor does.
  */
 
 export interface ScriptLine {
@@ -37,18 +41,48 @@ export function scriptToSegments(lines: ScriptLine[]): { seg: SttSegment; uttera
   });
 }
 
+function partOf(seg: SttSegment, words: number, isFinal: boolean): SttSegment {
+  const said = seg.words.slice(0, words);
+  return { ...seg, words: said, text: said.map((w) => w.text).join(" "), isFinal, endOfSpeech: false };
+}
+
 export class ScriptedAdapter implements SttAdapter {
   readonly name = "scripted";
   private handlers?: SttHandlers;
 
-  constructor(private lines: ScriptLine[]) {}
+  private bytesPerSecond = 0;
+  private bytes = 0;
+  private live: { seg: SttSegment; said: number; ended: boolean }[] = [];
 
-  async connect(_opts: SttOptions, h: SttHandlers): Promise<void> {
+  constructor(
+    private lines: ScriptLine[],
+    private opts: { followAudio?: boolean } = {},
+  ) {}
+
+  async connect(opts: SttOptions, h: SttHandlers): Promise<void> {
     this.handlers = h;
+    this.bytesPerSecond = opts.sampleRate * opts.channels * 2;
+    if (this.opts.followAudio) this.live = scriptToSegments(this.lines).map(({ seg }) => ({ seg, said: 0, ended: false }));
   }
 
-  sendAudio(_chunk: Uint8Array): void {
-    /* audio ignored */
+  sendAudio(chunk: Uint8Array): void {
+    if (!this.opts.followAudio) return;
+    this.bytes += chunk.byteLength;
+    const now = this.bytes / this.bytesPerSecond;
+    for (const l of this.live) {
+      const { words, channel } = l.seg;
+      const said = words.filter((w) => w.end <= now).length;
+      if (said > l.said) {
+        l.said = said;
+        if (said === words.length) this.handlers?.onFinal(l.seg);
+        else this.handlers?.onPartial?.(partOf(l.seg, said, false));
+      }
+      const end = words[words.length - 1]!.end;
+      if (!l.ended && now >= end + 1) {
+        l.ended = true;
+        this.handlers?.onUtteranceEnd?.(end, channel);
+      }
+    }
   }
 
   /** Emit the whole script synchronously, in order. */
@@ -62,6 +96,10 @@ export class ScriptedAdapter implements SttAdapter {
   }
 
   async close(): Promise<void> {
+    for (const l of this.live) {
+      if (l.said > 0 && l.said < l.seg.words.length) this.handlers?.onFinal(partOf(l.seg, l.said, true));
+    }
+    this.live = [];
     this.handlers?.onClose?.();
   }
 }

@@ -5,21 +5,28 @@
   "description": "Real-time deposition assistant: live transcript, running outline, exhibit guide, inconsistency alerts and objection prompts",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
-    "build": "tsc -p .",
+    "build": "tsc -p . && cp src/app/ui/index.html src/app/ui/style.css dist/src/app/ui/",
     "typecheck": "tsc -p . --noEmit",
     "test": "vitest run",
-    "depo": "tsc -p . && node dist/src/cli/main.js"
+    "depo": "tsc -p . && node dist/src/cli/main.js",
+    "app": "npm run build && electron .",
+    "app:demo": "npm run build && electron . --demo",
+    "install-app": "npm run build && node scripts/install-app.mjs"
   },
   "dependencies": {
-    "ws": "8.18.3"
+    "ws": "8.23.4"
   },
   "devDependencies": {
+    "@electron/packager": "20.3.1",
     "@types/node": "22.15.0",
     "@types/ws": "8.18.1",
+    "electron": "45.8.2",
     "typescript": "5.8.3",
     "vitest": "3.2.4"
-  }
+  },
+  "main": "dist/src/app/main.js",
+  "productName": "Live Deposition Assistant"
 }

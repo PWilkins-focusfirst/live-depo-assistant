@@ -1,6 +1,6 @@
 # Mac setup: first live try-out
 
-This takes about 20 minutes, once. You type commands into the **Terminal** app: open it from Spotlight (Command-Space, type "Terminal", press Return). Paste each grey box into Terminal and press Return, one box at a time.
+This takes about 20 minutes, once. After that you open the app like any other. For the setup, you type commands into the **Terminal** app: open it from Spotlight (Command-Space, type "Terminal", press Return). Paste each grey box into Terminal and press Return, one box at a time.
 
 ## 1. Install the tools
 
@@ -54,53 +54,57 @@ npm run depo -- setup-keys
 
 Paste the key when asked and press Return. It asks twice. The key won't show on screen, and it's stored in your Mac Keychain, not in any file.
 
-## 5. Find your devices
+## 5. Install the app
 
 ```
-npm run depo -- devices
+cd ~/live-depo-assistant && npm run install-app
 ```
 
-You'll see a numbered list. Note the number for **your microphone** (often `0`), and look for **"BlackHole 2ch"**.
+This builds **Live Deposition Assistant**, puts it in your Applications folder and opens it. You're done with Terminal.
 
 ## 6. Try it
 
-Start a test call (or play a YouTube video of a deposition through Depo Output), then run:
+1. Put on your headphones, so your mic doesn't pick up the other side.
+2. Open **Live Deposition Assistant** from Applications (or Spotlight).
+3. Check that **Your mic** shows your microphone and **Deposition app** shows **BlackHole 2ch**. The app remembers your choice.
+4. Add any names or terms you want spelled correctly, separated by commas. These aren't saved, so add them each time.
+5. Start a test call, or play a YouTube video of a deposition through Depo Output.
+6. Press **Start listening**. The first time, the Mac asks whether the app may use the microphone. Click **Allow**.
+
+Words appear in grey as they're spoken and turn solid when the speaker finishes. The two bars at the top move with the sound from each side. If one side is silent, a yellow message tells you what to check.
+
+Press **Stop** when you're finished. **The transcript isn't saved.** To keep it, select the text and copy it before you close the window.
+
+## Getting a new version
+
+Close the app, then paste this into Terminal:
 
 ```
-npm run depo -- live --mic 0 --remote "BlackHole 2ch"
+cd ~/live-depo-assistant && git pull && npm install && npm run install-app
 ```
 
-The first time, the Mac asks whether **Terminal** may use the microphone. Click **Allow**. If you missed it, go to System Settings > Privacy & Security > Microphone, turn Terminal on, and run the command again.
+The Mac will ask about the microphone again. That's expected after each update.
 
-You'll see lines like:
+## Without the app
+
+The same thing runs in Terminal, which helps with troubleshooting:
 
 ```
-[00:00:12] Your mic · voice 1: You were driving the truck on March 3rd, correct?
-[00:00:15] Deposition app · voice 1: Yes.
+npm run depo -- devices
+npm run depo -- live --mic "MacBook Air Microphone" --remote "BlackHole 2ch" --vocab "Marsh,Peterbilt"
 ```
 
 Press **Control-C** to stop.
-
-To help it spell names and terms, add them:
-
-```
-npm run depo -- live --mic 0 --remote "BlackHole 2ch" --vocab "Marsh,Peterbilt,Dr. Okafor"
-```
-
-## Coming back later
-
-```
-cd ~/live-depo-assistant && git pull && npm install
-```
 
 ## If something goes wrong
 
 | What you see | What to do |
 |---|---|
-| `No Deepgram key saved yet` | Run step 4 again. |
+| `No Deepgram key is saved on this Mac` | Run step 4 again, then reopen the app. |
 | Nothing appears from the deposition app | Check the app's speaker is set to **Depo Output**, and that BlackHole is ticked in Audio MIDI Setup. |
-| Nothing appears from your mic | Check the microphone permission for Terminal (step 6), and the mic number from step 5. |
-| `Could not start audio capture (is ffmpeg installed?)` | Run `brew install ffmpeg`. |
+| Nothing appears from your mic | Check that the right mic is chosen. Then go to System Settings > Privacy & Security > Microphone and turn on Live Deposition Assistant. |
+| The audio recorder (ffmpeg) isn't installed | Run `brew install ffmpeg`. |
+| The same words appear on both sides | Your mic is picking up your speakers. Wear headphones. |
 | You can't hear the call | In Audio MIDI Setup, make sure your headphones or speakers are ticked in Depo Output. |
 
 **Before any real deposition:** check consent and local rules for recording in that jurisdiction. The court reporter's transcript remains the official record.

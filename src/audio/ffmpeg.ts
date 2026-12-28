@@ -136,7 +136,7 @@ export class FfmpegCaptureSource implements AudioSource {
   async stop(): Promise<void> {
     this.stopping = true;
     const p = this.proc;
-    if (!p || p.exitCode !== null) return;
+    if (!p || p.exitCode !== null || p.signalCode !== null) return;
     await new Promise<void>((resolve) => {
       p.once("close", () => resolve());
       p.kill("SIGTERM");
